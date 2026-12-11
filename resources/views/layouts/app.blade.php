@@ -46,11 +46,11 @@
                 <a href="{{ route('owner.barang.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('owner.barang.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     Data Barang & Grosir
                 </a>
-                <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800">
+                <a href="{{ route('owner.master.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('owner.master.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     Kategori & Pemasok
                 </a>
-                <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800">
-                    Pengguna & Audit Trail
+                <a href="{{ route('owner.audit.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('owner.audit.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                    Audit Trail Sistem
                 </a>
                 @endrole
 

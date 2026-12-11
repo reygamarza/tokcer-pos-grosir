@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Gudang\StokController;
 use App\Http\Controllers\Owner\BarangController;
+use App\Http\Controllers\Owner\MasterPendukungController;
 use App\Http\Controllers\ProfileController;
 use App\Livewire\Gudang\FormPembelian;
 use App\Livewire\Kasir\PosKasir;
@@ -23,6 +24,14 @@ Route::middleware(['auth', 'role:Owner|Finance|Gudang|Kasir'])->group(function (
 // 3. MODUL OWNER (Data Master, Harga Grosir, Manajemen User, Audit Trail)
 Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::resource('barang', BarangController::class)->except(['show', 'edit', 'update']);
+
+    Route::get('/master-pendukung', [MasterPendukungController::class, 'indexMaster'])->name('master.index');
+    Route::post('/kategori', [MasterPendukungController::class, 'storeKategori'])->name('kategori.store');
+    Route::delete('/kategori/{kategori}', [MasterPendukungController::class, 'destroyKategori'])->name('kategori.destroy');
+    Route::post('/pemasok', [MasterPendukungController::class, 'storePemasok'])->name('pemasok.store');
+    Route::patch('/pemasok/{pemasok}/toggle', [MasterPendukungController::class, 'togglePemasok'])->name('pemasok.toggle');
+
+    Route::get('/audit-trail', [MasterPendukungController::class, 'indexAudit'])->name('audit.index');
 });
 
 // 4. MODUL KASIR POS (FR-06, FR-07, FR-08)
