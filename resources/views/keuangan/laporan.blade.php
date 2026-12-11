@@ -3,18 +3,30 @@
 
     <div class="space-y-6">
         <!-- Filter Periode -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-            <form method="GET" action="{{ route('keuangan.laporan') }}" class="flex flex-wrap items-end gap-4 text-sm">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Dari Tanggal</label>
-                    <input type="date" name="dari" value="{{ $dari }}" class="rounded-lg border-slate-300">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 print:hidden">
+            <form method="GET" action="{{ route('keuangan.laporan') }}" class="flex flex-wrap items-end justify-between gap-4 text-sm">
+                <div class="flex flex-wrap items-end gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Dari Tanggal</label>
+                        <input type="date" name="dari" value="{{ $dari }}" class="rounded-lg border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Sampai Tanggal</label>
+                        <input type="date" name="sampai" value="{{ $sampai }}" class="rounded-lg border-slate-300">
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-700">Tampilkan Laporan</button>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Sampai Tanggal</label>
-                    <input type="date" name="sampai" value="{{ $sampai }}" class="rounded-lg border-slate-300">
-                </div>
-                <button type="submit" class="px-5 py-2.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-700">Tampilkan Laporan</button>
+
+                <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700">
+                    🖨️ Cetak / Simpan PDF
+                </button>
             </form>
+        </div>
+
+        <!-- Kop Laporan Khusus Saat Dicetak -->
+        <div class="hidden print:block border-b-2 border-slate-800 pb-3 mb-4">
+            <h1 class="text-xl font-bold">LAPORAN KEUANGAN & LABA/RUGI — TOKO KELONTONG & GROSIR TOKCER</h1>
+            <p class="text-xs text-slate-600">Periode: {{ \Carbon\Carbon::parse($dari)->format('d M Y') }} s/d {{ \Carbon\Carbon::parse($sampai)->format('d M Y') }}</p>
         </div>
 
         <!-- Ringkasan Laba / Rugi (FR-15) -->

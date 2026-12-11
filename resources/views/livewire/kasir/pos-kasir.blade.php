@@ -83,13 +83,18 @@
                                         </div>
                                     </td>
                                     <td class="py-3 px-4">
+                                    <div wire:key="cart-item-{{ $idKemasan }}-{{ $item['qty'] }}" class="flex items-center gap-1">
+                                        <button type="button" wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] - 1 }})" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-xs">-</button>
                                         <input
                                             type="number"
                                             min="1"
                                             value="{{ $item['qty'] }}"
-                                            wire:change="updateQty({{ $idKemasan }}, $event.target.value)"
-                                            class="w-20 text-center rounded-lg border-slate-300 text-sm font-semibold"
+                                            wire:input.debounce.200ms="updateQty({{ $idKemasan }}, $event.target.value)"
+                                            wire:blur="updateQty({{ $idKemasan }}, $event.target.value || 1)"
+                                            class="w-14 text-center rounded border-slate-300 text-xs py-1"
                                         >
+                                        <button type="button" wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] + 1 }})" class="w-6 h-6 rounded bg-emerald-100 hover:bg-emerald-200 font-bold text-emerald-800 text-xs">+</button>
+                                    </div>
                                     </td>
                                     <td class="py-3 px-4 text-right font-medium">
                                         Rp {{ number_format($item['harga_satuan'], 0, ',', '.') }}

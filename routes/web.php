@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Gudang\OpnameReturController;
 use App\Http\Controllers\Gudang\ReorderController;
 use App\Http\Controllers\Gudang\StokController;
@@ -22,11 +23,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', WebKatalog::class)->name('katalog.index');
 
 // 2. DASHBOARD INTERNAL (Semua staf internal toko)
-Route::middleware(['auth', 'role:Owner|Finance|Gudang|Kasir'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-});
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'role:Owner|Kasir|Gudang|Finance'])
+    ->name('dashboard');
 
 // 3. MODUL OWNER (Data Master, Harga Grosir, Manajemen User, Audit Trail)
 Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->group(function () {

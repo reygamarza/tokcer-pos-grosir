@@ -41,15 +41,21 @@ class WebKatalog extends Component
         $this->showCart = true;
     }
 
-    public function updateQty(int $idKemasan, int $qtyBaru)
+    public function updateQty(int $idKemasan, int|string|null $qtyBaru)
     {
-        if ($qtyBaru <= 0) {
+        if ($qtyBaru === '' || $qtyBaru === null) {
+            return;
+        }
+
+        $qty = (int) $qtyBaru;
+
+        if ($qty <= 0) {
             unset($this->cart[$idKemasan]);
             return;
         }
 
         $hargaService = app(HargaGrosirService::class);
-        $hasil = $hargaService->hitungHarga($idKemasan, $qtyBaru);
+        $hasil = $hargaService->hitungHarga($idKemasan, $qty);
 
         $kemasan = KemasanBarang::with('barang')->findOrFail($idKemasan);
         if ($kemasan->barang->stok_saat_ini < $hasil['total_satuan_dasar']) {

@@ -211,6 +211,13 @@ class PosKasir extends Component
         $this->jumlahBayar = (float)$this->jumlahBayar + $nominal;
     }
 
+    public function updatedJumlahBayar($value)
+    {
+        if ($value === '' || $value === null || !is_numeric($value)) {
+            $this->jumlahBayar = 0;
+        }
+    }
+
     public function render()
     {
         $hasilPencarian = [];

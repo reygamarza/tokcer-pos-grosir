@@ -39,9 +39,18 @@
                             <span class="ml-1 px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">GROSIR</span>
                         @endif
                     </div>
-                    <div class="flex items-center gap-3">
-                        <input type="number" min="0" value="{{ $item['qty'] }}" wire:change="updateQty({{ $idKemasan }}, $event.target.value)" class="w-16 text-center rounded border-slate-300 text-xs">
-                        <span class="font-bold text-emerald-700 w-28 text-right">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] - 1 }})" class="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 font-bold text-slate-700">-</button>
+                        <input
+                            type="number"
+                            min="1"
+                            value="{{ $item['qty'] }}"
+                            wire:input.debounce.250ms="updateQty({{ $idKemasan }}, $event.target.value)"
+                            wire:blur="updateQty({{ $idKemasan }}, $event.target.value || 1)"
+                            class="w-16 text-center rounded border-slate-300 text-xs py-1"
+                        >
+                        <button type="button" wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] + 1 }})" class="w-7 h-7 rounded bg-emerald-100 hover:bg-emerald-200 font-bold text-emerald-800">+</button>
+                        <span class="font-bold text-emerald-700 w-28 text-right ml-2">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                     </div>
                 </div>
             @empty
