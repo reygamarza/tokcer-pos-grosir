@@ -39,6 +39,9 @@
                 <a href="{{ route('kasir.pos') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('kasir.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     POS Kasir Digital
                 </a>
+                <a href="{{ route('kasir.pesanan-online.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('kasir.pesanan-online.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                    Pesanan Online Masuk
+                </a>
                 @endhasanyrole
 
                 @role('Owner')

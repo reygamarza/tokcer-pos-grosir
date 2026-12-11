@@ -3,6 +3,7 @@
 use App\Http\Controllers\Gudang\OpnameReturController;
 use App\Http\Controllers\Gudang\ReorderController;
 use App\Http\Controllers\Gudang\StokController;
+use App\Http\Controllers\Kasir\PesananOnlineTokoController;
 use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
 use App\Http\Controllers\Owner\MasterPendukungController;
@@ -57,6 +58,9 @@ Route::middleware(['auth', 'role:Owner|Kasir'])->prefix('kasir')->name('kasir.')
         $penjualan->load(['kasir', 'detail.kemasan.barang']);
         return view('kasir.struk', compact('penjualan'));
     })->name('struk');
+
+    Route::get('/pesanan-online', [PesananOnlineTokoController::class, 'index'])->name('pesanan-online.index');
+    Route::patch('/pesanan-online/{pesanan}/status', [PesananOnlineTokoController::class, 'updateStatus'])->name('pesanan-online.status');
 });
 
 // 5. MODUL GUDANG & STOK (FR-04, FR-05, FR-20, FR-21, FR-24)
@@ -72,6 +76,9 @@ Route::middleware(['auth', 'role:Owner|Gudang'])->prefix('gudang')->name('gudang
     Route::get('/reorder', [ReorderController::class, 'index'])->name('reorder.index');
     Route::post('/reorder', [ReorderController::class, 'store'])->name('reorder.store');
     Route::patch('/reorder/{usulan}/keputusan', [ReorderController::class, 'keputusanOwner'])->name('reorder.keputusan');
+
+    Route::get('/pesanan-online', [PesananOnlineTokoController::class, 'index'])->name('pesanan-online.index');
+    Route::patch('/pesanan-online/{pesanan}/status', [PesananOnlineTokoController::class, 'updateStatus'])->name('pesanan-online.status');
 });
 
 // 6. MODUL KEUANGAN (FR-11 s/d FR-15)
