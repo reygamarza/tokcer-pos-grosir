@@ -7,16 +7,16 @@ use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
 use App\Http\Controllers\Owner\MasterPendukungController;
 use App\Http\Controllers\Owner\UserController;
+use App\Http\Controllers\Pelanggan\MidtransCallbackController;
 use App\Http\Controllers\ProfileController;
 use App\Livewire\Gudang\FormPembelian;
 use App\Livewire\Kasir\PosKasir;
+use App\Livewire\Katalog\WebKatalog;
 use App\Models\Penjualan;
 use Illuminate\Support\Facades\Route;
 
 // 1. HALAMAN PUBLIK & KATALOG PELANGGAN (FR-17)
-Route::get('/', function () {
-    return view('welcome'); // Nanti diganti KatalogController
-})->name('katalog.index');
+Route::get('/', WebKatalog::class)->name('katalog.index');
 
 // 2. DASHBOARD INTERNAL (Semua staf internal toko)
 Route::middleware(['auth', 'role:Owner|Finance|Gudang|Kasir'])->group(function () {
@@ -75,9 +75,14 @@ Route::middleware(['auth', 'role:Owner|Finance'])->prefix('keuangan')->name('keu
     Route::get('/laporan', [KeuanganController::class, 'laporan'])->name('laporan');
 });
 
+// Webhook Midtrans (Bebas CSRF, diakses server Midtrans)
+Route::post('/midtrans/webhook', [MidtransCallbackController::class, 'webhook'])->name('midtrans.webhook');
+
 // 7. MODUL PELANGGAN ONLINE (FR-18, FR-19)
 Route::middleware(['auth', 'role:Pelanggan'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
-    // Rute Keranjang, Checkout Midtrans, Riwayat Pesanan
+    Route::get('/pesanan', [MidtransCallbackController::class, 'indexPesanan'])->name('pesanan');
+    Route::get('/invoice/{pesanan}', [MidtransCallbackController::class, 'showInvoice'])->name('invoice');
+    Route::post('/invoice/{pesanan}/simulasi-bayar', [MidtransCallbackController::class, 'simulasiBayarSukses'])->name('simulasi-bayar');
 });
 
 Route::middleware('auth')->group(function () {
