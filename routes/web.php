@@ -5,6 +5,7 @@ use App\Http\Controllers\Gudang\StokController;
 use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
 use App\Http\Controllers\Owner\MasterPendukungController;
+use App\Http\Controllers\Owner\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Livewire\Gudang\FormPembelian;
 use App\Livewire\Kasir\PosKasir;
@@ -34,6 +35,11 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::patch('/pemasok/{pemasok}/toggle', [MasterPendukungController::class, 'togglePemasok'])->name('pemasok.toggle');
 
     Route::get('/audit-trail', [MasterPendukungController::class, 'indexAudit'])->name('audit.index');
+
+    Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+    Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
+    Route::patch('/pengguna/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
+    Route::patch('/pengguna/{user}/status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
 });
 
 // 4. MODUL KASIR POS (FR-06, FR-07, FR-08)

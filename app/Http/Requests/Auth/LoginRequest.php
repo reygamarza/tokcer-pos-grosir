@@ -50,6 +50,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (Auth::user()->status_akun === 'nonaktif') {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda telah dinonaktifkan oleh Pemilik Toko.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
