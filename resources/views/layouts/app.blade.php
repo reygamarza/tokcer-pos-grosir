@@ -62,6 +62,9 @@
                 <a href="{{ route('gudang.mutasi.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('gudang.mutasi.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     Kartu Mutasi Stok
                 </a>
+                <a href="{{ route('gudang.opname-retur.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('gudang.opname-retur.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                    Stok Opname & Retur
+                </a>
                 @endhasanyrole
 
                 @hasanyrole('Owner|Finance')

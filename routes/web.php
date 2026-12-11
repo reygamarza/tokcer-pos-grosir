@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Gudang\OpnameReturController;
 use App\Http\Controllers\Gudang\StokController;
 use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
@@ -49,6 +50,10 @@ Route::middleware(['auth', 'role:Owner|Gudang'])->prefix('gudang')->name('gudang
     Route::get('/pembelian', [StokController::class, 'indexPembelian'])->name('pembelian.index');
     Route::get('/pembelian/tambah', FormPembelian::class)->name('pembelian.create');
     Route::get('/mutasi-stok', [StokController::class, 'indexMutasi'])->name('mutasi.index');
+
+    Route::get('/opname-retur', [OpnameReturController::class, 'index'])->name('opname-retur.index');
+    Route::post('/opname', [OpnameReturController::class, 'storeOpname'])->name('opname.store');
+    Route::post('/retur', [OpnameReturController::class, 'storeRetur'])->name('retur.store');
 });
 
 // 6. MODUL KEUANGAN (FR-11 s/d FR-15)
