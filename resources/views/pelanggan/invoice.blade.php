@@ -45,15 +45,49 @@
     </table>
 
     @if($pesanan->status_pesanan === 'menunggu_pembayaran')
+        @php
+            $snapToken = $pesanan->pembayaran->referensi_gateway ?? '';
+            $isRealMidtrans = $snapToken && !str_starts_with($snapToken, 'SIMULASI-');
+        @endphp
+
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <p class="text-xs text-slate-600">Selesaikan pembayaran non-tunai via Midtrans Payment Gateway (FR-19) agar pesanan segera disiapkan oleh toko.</p>
-            <form action="{{ route('pelanggan.simulasi-bayar', $pesanan->id_pesanan) }}" method="POST">
+
+            @if($isRealMidtrans)
+                <!-- Tombol Popup Midtrans Snap Asli -->
+                <button type="button" id="pay-button" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow">
+                    💳 Bayar via Midtrans (QRIS / Virtual Account / E-Wallet)
+                </button>
+            @endif
+
+            <!-- Tombol Fallback Simulasi Lokal (Karena di localhost webhook Midtrans butuh ngrok) -->
+            <form id="form-konfirmasi-lunas" action="{{ route('pelanggan.simulasi-bayar', $pesanan->id_pesanan) }}" method="POST">
                 @csrf
-                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm">
-                    💳 Bayar Sekarang / Simulasi Verifikasi Midtrans Lunas
+                <button type="submit" class="w-full py-2.5 {{ $isRealMidtrans ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700' }} font-semibold rounded-xl text-xs">
+                    {{ $isRealMidtrans ? '✓ Konfirmasi Pembayaran Selesai (Sinkronisasi Status Lokal)' : '💳 Simulasi Verifikasi Midtrans Lunas' }}
                 </button>
             </form>
         </div>
+
+        @if($isRealMidtrans)
+            <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+            <script type="text/javascript">
+                document.getElementById('pay-button').onclick = function () {
+                    window.snap.pay('{{ $snapToken }}', {
+                        onSuccess: function (result) {
+                            // Otomatis submit konfirmasi agar status & stok di localhost langsung terupdate
+                            document.getElementById('form-konfirmasi-lunas').submit();
+                        },
+                        onPending: function (result) {
+                            alert("Menunggu pembayaran Anda diselesaikan!");
+                        },
+                        onError: function (result) {
+                            alert("Pembayaran gagal!");
+                        }
+                    });
+                };
+            </script>
+        @endif
     @endif
 
     <div class="flex justify-between text-xs pt-2">

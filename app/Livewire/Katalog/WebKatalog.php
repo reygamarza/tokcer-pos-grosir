@@ -152,6 +152,6 @@ class WebKatalog extends Component
         return view('livewire.katalog.web-katalog', [
             'barangs'   => $barangs,
             'kategoris' => KategoriBarang::all(),
-        ]);
+        ])->layout('layouts.katalog');
     }
 }
