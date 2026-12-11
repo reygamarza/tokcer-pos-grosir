@@ -68,6 +68,9 @@
                 <a href="{{ route('gudang.opname-retur.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('gudang.opname-retur.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     Stok Opname & Retur
                 </a>
+                <a href="{{ route('gudang.reorder.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('gudang.reorder.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                    Usulan Reorder (FR-24)
+                </a>
                 @endhasanyrole
 
                 @hasanyrole('Owner|Finance')

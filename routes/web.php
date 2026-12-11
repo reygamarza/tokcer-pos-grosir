@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Gudang\OpnameReturController;
+use App\Http\Controllers\Gudang\ReorderController;
 use App\Http\Controllers\Gudang\StokController;
 use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
@@ -60,6 +61,10 @@ Route::middleware(['auth', 'role:Owner|Gudang'])->prefix('gudang')->name('gudang
     Route::get('/opname-retur', [OpnameReturController::class, 'index'])->name('opname-retur.index');
     Route::post('/opname', [OpnameReturController::class, 'storeOpname'])->name('opname.store');
     Route::post('/retur', [OpnameReturController::class, 'storeRetur'])->name('retur.store');
+
+    Route::get('/reorder', [ReorderController::class, 'index'])->name('reorder.index');
+    Route::post('/reorder', [ReorderController::class, 'store'])->name('reorder.store');
+    Route::patch('/reorder/{usulan}/keputusan', [ReorderController::class, 'keputusanOwner'])->name('reorder.keputusan');
 });
 
 // 6. MODUL KEUANGAN (FR-11 s/d FR-15)
