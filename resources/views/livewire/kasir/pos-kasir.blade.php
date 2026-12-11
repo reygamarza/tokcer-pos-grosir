@@ -15,10 +15,11 @@
             <!-- Kotak Scan Barcode / Cari Nama Barang -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 relative">
                 <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">
-                    Scan Barcode USB (Tekan Enter) atau Ketik Nama Barang
+                    Scan Barcode USB (Tekan Enter) atau Ketik Nama Barang <span class="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">F2</span>
                 </label>
                 <div class="flex gap-2">
                     <input
+                        id="input-scan-kasir"
                         type="text"
                         wire:model.live="search"
                         wire:keydown.enter.prevent="scanAtauPilihBarcode"
@@ -164,9 +165,19 @@
                 @endif
 
                 @if($metodePembayaran === 'tunai')
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Uang Diterima (Rp)</label>
-                        <input type="number" min="0" wire:model.live="jumlahBayar" placeholder="0" class="w-full rounded-lg border-slate-300 text-lg font-bold text-right">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            Uang Diterima (Rp) <span class="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">F4</span>
+                        </label>
+                        <input id="input-uang-bayar" type="number" min="0" wire:model.live="jumlahBayar" placeholder="0" class="w-full rounded-lg border-slate-300 text-lg font-bold text-right">
+
+                        <!-- Tombol Pecahan Uang Cepat -->
+                        <div class="grid grid-cols-4 gap-1.5 text-xs">
+                            <button type="button" wire:click="setUangPas" class="py-1.5 bg-emerald-100 text-emerald-800 font-bold rounded hover:bg-emerald-200">Uang Pas</button>
+                            <button type="button" wire:click="tambahNominalBayar(20000)" class="py-1.5 bg-slate-100 text-slate-700 font-semibold rounded hover:bg-slate-200">+20rb</button>
+                            <button type="button" wire:click="tambahNominalBayar(50000)" class="py-1.5 bg-slate-100 text-slate-700 font-semibold rounded hover:bg-slate-200">+50rb</button>
+                            <button type="button" wire:click="tambahNominalBayar(100000)" class="py-1.5 bg-slate-100 text-slate-700 font-semibold rounded hover:bg-slate-200">+100rb</button>
+                        </div>
                     </div>
 
                     <div class="flex justify-between items-center p-3 rounded-lg bg-emerald-50 border border-emerald-200">
@@ -185,4 +196,19 @@
             </button>
         </div>
     </div>
+
+    <script>
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'F2') {
+            e.preventDefault();
+            const scanInput = document.getElementById('input-scan-kasir');
+            if (scanInput) { scanInput.focus(); scanInput.select(); }
+        }
+        if (e.key === 'F4') {
+            e.preventDefault();
+            const bayarInput = document.getElementById('input-uang-bayar');
+            if (bayarInput) { bayarInput.focus(); bayarInput.select(); }
+        }
+    });
+</script>
 </div>

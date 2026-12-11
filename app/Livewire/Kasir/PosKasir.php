@@ -201,6 +201,16 @@ class PosKasir extends Component
         }
     }
 
+    public function setUangPas()
+    {
+        $this->jumlahBayar = $this->totalAkhir;
+    }
+
+    public function tambahNominalBayar(int $nominal)
+    {
+        $this->jumlahBayar = (float)$this->jumlahBayar + $nominal;
+    }
+
     public function render()
     {
         $hasilPencarian = [];

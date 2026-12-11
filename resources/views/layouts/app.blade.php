@@ -42,6 +42,9 @@
                 <a href="{{ route('kasir.pesanan-online.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('kasir.pesanan-online.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     Pesanan Online Masuk
                 </a>
+                <a href="{{ route('kasir.riwayat.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('kasir.riwayat.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                    Riwayat Transaksi & Void
+                </a>
                 @endhasanyrole
 
                 @role('Owner')

@@ -4,6 +4,7 @@ use App\Http\Controllers\Gudang\OpnameReturController;
 use App\Http\Controllers\Gudang\ReorderController;
 use App\Http\Controllers\Gudang\StokController;
 use App\Http\Controllers\Kasir\PesananOnlineTokoController;
+use App\Http\Controllers\Kasir\RiwayatPenjualanController;
 use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
 use App\Http\Controllers\Owner\MasterPendukungController;
@@ -61,6 +62,9 @@ Route::middleware(['auth', 'role:Owner|Kasir'])->prefix('kasir')->name('kasir.')
 
     Route::get('/pesanan-online', [PesananOnlineTokoController::class, 'index'])->name('pesanan-online.index');
     Route::patch('/pesanan-online/{pesanan}/status', [PesananOnlineTokoController::class, 'updateStatus'])->name('pesanan-online.status');
+
+    Route::get('/riwayat', [RiwayatPenjualanController::class, 'index'])->name('riwayat.index');
+    Route::patch('/riwayat/{penjualan}/void', [RiwayatPenjualanController::class, 'voidTransaksi'])->name('riwayat.void');
 });
 
 // 5. MODUL GUDANG & STOK (FR-04, FR-05, FR-20, FR-21, FR-24)
