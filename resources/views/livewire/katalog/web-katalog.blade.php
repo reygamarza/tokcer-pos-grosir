@@ -117,4 +117,17 @@
             <div class="col-span-full py-12 text-center text-slate-400">Produk tidak ditemukan.</div>
         @endforelse
     </div>
+
+    <!-- Floating Bottom Cart Bar (Khusus Layar Mobile / HP) -->
+    @if(!empty($cart))
+        <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900 text-white px-4 py-3 shadow-2xl border-t border-slate-700 flex items-center justify-between">
+            <div>
+                <span class="text-[11px] text-slate-300 block">{{ collect($cart)->sum('qty') }} item di keranjang</span>
+                <span class="text-base font-extrabold text-emerald-400">Rp {{ number_format($this->totalBelanja, 0, ',', '.') }}</span>
+            </div>
+            <button type="button" wire:click="$set('showCart', true)" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">
+                Lihat & Checkout →
+            </button>
+        </div>
+    @endif
 </div>

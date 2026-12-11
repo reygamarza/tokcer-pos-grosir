@@ -28,6 +28,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($user && $user->hasRole('Pelanggan')) {
+            return redirect()->route('katalog.index');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
