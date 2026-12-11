@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             KategoriSeeder::class,
             PemasokSeeder::class,
             BarangSeeder::class,
+            KeuanganDanPelangganSeeder::class,
         ]);
     }
 }
