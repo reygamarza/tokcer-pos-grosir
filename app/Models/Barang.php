@@ -44,4 +44,11 @@ class Barang extends Model
     {
         return $this->hasMany(MutasiStok::class, 'id_barang', 'id_barang');
     }
+
+    public function pemasok()
+    {
+        return $this->belongsToMany(Pemasok::class, 'barang_pemasok', 'id_barang', 'id_pemasok')
+                    ->withPivot('harga_beli_terakhir')
+                    ->withTimestamps();
+    }
 }
