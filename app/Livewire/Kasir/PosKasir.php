@@ -5,6 +5,8 @@ namespace App\Livewire\Kasir;
 use App\Models\KemasanBarang;
 use App\Models\Penjualan;
 use App\Models\DetailPenjualan;
+use App\Models\Pelanggan;
+use App\Models\Tagihan;
 use App\Services\HargaGrosirService;
 use App\Services\StokService;
 use Illuminate\Support\Facades\Auth;
@@ -12,8 +14,12 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Exception;
 
+
 class PosKasir extends Component
 {
+    public $id_pelanggan = '';
+    public $jatuhTempoBon = '';
+
     public string $search = '';
     public array $cart = []; // Keranjang belanja: [id_kemasan => item_data]
     public float $diskonTransaksi = 0;
@@ -109,15 +115,36 @@ class PosKasir extends Component
             return;
         }
 
+        // Validasi Khusus Transaksi Bon / Tempo (FR-11)
+        if ($this->metodePembayaran === 'tempo') {
+            if (empty($this->id_pelanggan)) {
+                session()->flash('error_kasir', 'Pilih pelanggan langganan untuk transaksi Bon / Tempo!');
+                return;
+            }
+            $pelanggan = Pelanggan::findOrFail($this->id_pelanggan);
+            if ($pelanggan->status_kredit !== 'diizinkan') {
+                session()->flash('error_kasir', "Pelanggan {$pelanggan->nama} tidak memiliki izin transaksi kredit/bon!");
+                return;
+            }
+            $piutangAktif = $pelanggan->totalPiutangAktif();
+            if (($piutangAktif + $this->totalAkhir) > $pelanggan->batas_kredit) {
+                $sisaLimit = max(0, $pelanggan->batas_kredit - $piutangAktif);
+                session()->flash('error_kasir', "Limit kredit terlampaui! Sisa plafon bon {$pelanggan->nama}: Rp " . number_format($sisaLimit, 0, ',', '.'));
+                return;
+            }
+        }
+
         try {
             $penjualan = DB::transaction(function () {
                 $stokService = app(StokService::class);
+                $isKredit = $this->metodePembayaran === 'tempo';
 
                 $noTransaksi = 'TRX-' . now()->format('Ymd-His') . '-' . rand(10, 99);
-                $bayar = $this->metodePembayaran === 'tunai' ? $this->jumlahBayar : $this->totalAkhir;
+                $bayar = $this->metodePembayaran === 'tunai' ? $this->jumlahBayar : ($isKredit ? 0 : $this->totalAkhir);
 
                 $penjualan = Penjualan::create([
                     'id_kasir'          => Auth::id(),
+                    'id_pelanggan'      => $this->id_pelanggan ?: null,
                     'no_transaksi'      => $noTransaksi,
                     'tanggal'           => now(),
                     'subtotal'          => $this->subtotal,
@@ -126,7 +153,7 @@ class PosKasir extends Component
                     'jumlah_bayar'      => $bayar,
                     'kembalian'         => $this->kembalian,
                     'metode_pembayaran' => $this->metodePembayaran,
-                    'jenis_transaksi'   => 'tunai',
+                    'jenis_transaksi'   => $isKredit ? 'kredit' : 'tunai',
                     'status'            => 'selesai',
                 ]);
 
@@ -142,7 +169,6 @@ class PosKasir extends Component
                         'hpp_saat_transaksi' => $item['hpp_saat_transaksi'],
                     ]);
 
-                    // Potong stok satuan dasar & catat ke mutasi_stok otomatis (FR-09)
                     $stokService->kurangiStok(
                         $item['id_barang'],
                         $item['total_satuan_dasar'],
@@ -152,11 +178,22 @@ class PosKasir extends Component
                     );
                 }
 
+                // Jika Bon/Tempo, otomatis buat Piutang di tabel TAGIHAN (FR-11)
+                if ($isKredit) {
+                    Tagihan::create([
+                        'id_penjualan'  => $penjualan->id_penjualan,
+                        'jenis_tagihan' => 'piutang',
+                        'total_tagihan' => $this->totalAkhir,
+                        'sisa_tagihan'  => $this->totalAkhir,
+                        'jatuh_tempo'   => $this->jatuhTempoBon ?: now()->addDays(14)->toDateString(),
+                        'status'        => 'belum_lunas',
+                    ]);
+                }
+
                 return $penjualan;
             });
 
-            // Reset form kasir & arahkan ke halaman cetak nota thermal
-            $this->reset(['cart', 'diskonTransaksi', 'jumlahBayar', 'search']);
+            $this->reset(['cart', 'diskonTransaksi', 'jumlahBayar', 'search', 'id_pelanggan', 'jatuhTempoBon']);
             return redirect()->route('kasir.struk', $penjualan->id_penjualan);
 
         } catch (Exception $e) {
@@ -179,6 +216,7 @@ class PosKasir extends Component
 
         return view('livewire.kasir.pos-kasir', [
             'hasilPencarian' => $hasilPencarian,
+            'pelanggans' => Pelanggan::orderBy('nama')->get(),
         ]);
     }
 }

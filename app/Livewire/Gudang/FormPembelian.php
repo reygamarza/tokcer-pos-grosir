@@ -7,6 +7,7 @@ use App\Models\KemasanBarang;
 use App\Models\Pemasok;
 use App\Models\Pembelian;
 use App\Models\DetailPembelian;
+use App\Models\Tagihan;
 use App\Services\StokService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +100,17 @@ class FormPembelian extends Component
                     'status_pembayaran'   => $this->status_pembayaran,
                     'tanggal_jatuh_tempo' => $this->status_pembayaran === 'belum_lunas' ? $this->tanggal_jatuh_tempo : null,
                 ]);
+
+                if ($this->status_pembayaran === 'belum_lunas') {
+                    Tagihan::create([
+                        'id_pembelian'  => $pembelian->id_pembelian,
+                        'jenis_tagihan' => 'utang',
+                        'total_tagihan' => $this->totalFaktur,
+                        'sisa_tagihan'  => $this->totalFaktur,
+                        'jatuh_tempo'   => $this->tanggal_jatuh_tempo,
+                        'status'        => 'belum_lunas',
+                    ]);
+                }
 
                 foreach ($this->items as $row) {
                     $kemasan = KemasanBarang::with('barang')->findOrFail($row['id_kemasan']);

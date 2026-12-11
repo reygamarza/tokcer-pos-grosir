@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Gudang\StokController;
+use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
 use App\Http\Controllers\Owner\MasterPendukungController;
 use App\Http\Controllers\ProfileController;
@@ -52,7 +53,10 @@ Route::middleware(['auth', 'role:Owner|Gudang'])->prefix('gudang')->name('gudang
 
 // 6. MODUL KEUANGAN (FR-11 s/d FR-15)
 Route::middleware(['auth', 'role:Owner|Finance'])->prefix('keuangan')->name('keuangan.')->group(function () {
-    // Rute Utang-Piutang, Pelunasan, Kas Lain, Laporan Keuangan
+    Route::get('/operasional', [KeuanganController::class, 'indexOperasional'])->name('operasional');
+    Route::post('/pelunasan/{tagihan}', [KeuanganController::class, 'storePelunasan'])->name('pelunasan.store');
+    Route::post('/kas-lain', [KeuanganController::class, 'storeKasLain'])->name('kas.store');
+    Route::get('/laporan', [KeuanganController::class, 'laporan'])->name('laporan');
 });
 
 // 7. MODUL PELANGGAN ONLINE (FR-18, FR-19)

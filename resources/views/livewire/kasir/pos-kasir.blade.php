@@ -136,12 +136,32 @@
                 </div>
 
                 <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Pelanggan (Opsional / Wajib jika Bon)</label>
+                    <select wire:model.live="id_pelanggan" class="w-full rounded-lg border-slate-300 text-sm">
+                        <option value="">-- Pelanggan Umum --</option>
+                        @foreach($pelanggans as $plg)
+                            <option value="{{ $plg->id_pelanggan }}">
+                                {{ $plg->nama }} {{ $plg->status_kredit === 'diizinkan' ? '(Bisa Bon)' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran</label>
                     <select wire:model.live="metodePembayaran" class="w-full rounded-lg border-slate-300 text-sm">
                         <option value="tunai">Tunai (Cash)</option>
                         <option value="non_tunai">Non-Tunai (QRIS / Transfer)</option>
+                        <option value="tempo">Kredit / Bon Pelanggan (FR-11)</option>
                     </select>
                 </div>
+
+                @if($metodePembayaran === 'tempo')
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Jatuh Tempo Bon</label>
+                    <input type="date" wire:model="jatuhTempoBon" value="{{ now()->addDays(14)->toDateString() }}" class="w-full rounded-lg border-slate-300 text-sm">
+                </div>
+                @endif
 
                 @if($metodePembayaran === 'tunai')
                     <div>
