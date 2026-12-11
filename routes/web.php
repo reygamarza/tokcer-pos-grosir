@@ -6,6 +6,7 @@ use App\Http\Controllers\Gudang\StokController;
 use App\Http\Controllers\Keuangan\KeuanganController;
 use App\Http\Controllers\Owner\BarangController;
 use App\Http\Controllers\Owner\MasterPendukungController;
+use App\Http\Controllers\Owner\PelangganController;
 use App\Http\Controllers\Owner\UserController;
 use App\Http\Controllers\Pelanggan\MidtransCallbackController;
 use App\Http\Controllers\ProfileController;
@@ -41,6 +42,12 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
     Route::patch('/pengguna/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
     Route::patch('/pengguna/{user}/status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+    Route::resource('barang', BarangController::class)->except(['show']);
+
+    Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
+    Route::post('/pelanggan', [PelangganController::class, 'store'])->name('pelanggan.store');
+    Route::patch('/pelanggan/{pelanggan}/kredit', [PelangganController::class, 'updateKredit'])->name('pelanggan.update-kredit');
 });
 
 // 4. MODUL KASIR POS (FR-06, FR-07, FR-08)

@@ -55,6 +55,9 @@
                 <a href="{{ route('owner.users.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('owner.users.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
                     Kelola Akun Karyawan
                 </a>
+                <a href="{{ route('owner.pelanggan.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('owner.pelanggan.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                    Pelanggan & Plafon Bon
+                </a>
                 @endrole
 
                 @hasanyrole('Owner|Gudang')

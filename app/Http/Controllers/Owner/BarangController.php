@@ -115,4 +115,72 @@ class BarangController extends Controller
         $barang->update(['status_aktif' => !$barang->status_aktif]);
         return back()->with('success', 'Status aktif barang berhasil diperbarui.');
     }
+
+    public function edit(Barang $barang)
+    {
+        $barang->load(['kemasan.aturanGrosir']);
+        $kategoris = KategoriBarang::all();
+        return view('owner.barang.edit', compact('barang', 'kategoris'));
+    }
+
+    public function update(Request $request, Barang $barang)
+    {
+        $request->validate([
+            'kode_sku'      => 'required|string|max:50|unique:barang,kode_sku,' . $barang->id_barang . ',id_barang',
+            'nama_barang'   => 'required|string|max:200',
+            'id_kategori'   => 'required|exists:kategori_barang,id_kategori',
+            'satuan'        => 'required|string|max:30',
+            'hpp'           => 'required|numeric|min:0',
+            'stok_minimum'  => 'required|integer|min:0',
+            'status_aktif'  => 'boolean',
+            'kemasan'       => 'required|array|min:1',
+            'kemasan.*.nama_kemasan'    => 'required|string|max:50',
+            'kemasan.*.isi_per_kemasan' => 'required|integer|min:1',
+            'kemasan.*.harga_jual'      => 'required|numeric|min:0',
+        ]);
+
+        DB::transaction(function () use ($request, $barang) {
+            $barang->update([
+                'kode_sku'     => $request->kode_sku,
+                'nama_barang'  => $request->nama_barang,
+                'id_kategori'  => $request->id_kategori,
+                'satuan'       => $request->satuan,
+                'hpp'          => $request->hpp,
+                'stok_minimum' => $request->stok_minimum,
+                'status_aktif' => $request->has('status_aktif'),
+            ]);
+
+            foreach ($request->kemasan as $idKemasan => $kmsData) {
+                $kemasan = KemasanBarang::where('id_barang', $barang->id_barang)
+                    ->where('id_kemasan', $idKemasan)
+                    ->first();
+
+                if ($kemasan) {
+                    $kemasan->update([
+                        'nama_kemasan'    => $kmsData['nama_kemasan'],
+                        'kode_barcode'    => $kmsData['kode_barcode'] ?? null,
+                        'isi_per_kemasan' => $kmsData['isi_per_kemasan'],
+                        'harga_jual'      => $kmsData['harga_jual'],
+                    ]);
+
+                    // Update atau buat aturan grosir pada kemasan tersebut
+                    if (!empty($kmsData['qty_minimum']) && !empty($kmsData['harga_grosir'])) {
+                        AturanHargaGrosir::updateOrCreate(
+                            ['id_kemasan' => $kemasan->id_kemasan],
+                            [
+                                'qty_minimum'  => $kmsData['qty_minimum'],
+                                'harga_grosir' => $kmsData['harga_grosir'],
+                                'status_aktif' => true,
+                            ]
+                        );
+                    } else {
+                        AturanHargaGrosir::where('id_kemasan', $kemasan->id_kemasan)->delete();
+                    }
+                }
+            }
+        });
+
+        return redirect()->route('owner.barang.index')
+            ->with('success', "Data barang {$barang->nama_barang} berhasil diperbarui!");
+    }
 }
