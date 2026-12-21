@@ -15,7 +15,7 @@ class StokController extends Controller
             ->latest('id_pembelian')
             ->paginate(10);
 
-        return view('gudang.pembelian.index', compact('pembelians'));
+        return view('livewire.gudang.pembelian.index', compact('pembelians'));
     }
 
     public function indexMutasi(Request $request)
@@ -25,6 +25,6 @@ class StokController extends Controller
             ->latest('id_mutasi')
             ->paginate(15);
 
-        return view('gudang.mutasi.index', compact('mutasis'));
+        return view('livewire.gudang.mutasi.index', compact('mutasis'));
     }
 }

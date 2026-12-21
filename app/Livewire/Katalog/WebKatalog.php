@@ -123,6 +123,9 @@ class WebKatalog extends Component
                             'first_name' => $pelanggan->nama,
                             'email'      => Auth::user()->email,
                         ],
+                        'callbacks' => [
+                            'finish' => route('pelanggan.invoice', $pesanan->id_pesanan),
+                        ],
                     ];
                     $snapToken = Snap::getSnapToken($params);
                 }

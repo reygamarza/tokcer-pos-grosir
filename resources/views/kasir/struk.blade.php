@@ -19,9 +19,9 @@
     </style>
 </head>
 <body onload="window.print()">
-    <div class="no-print" style="margin-bottom: 12px; text-align: center;">
-        <a href="{{ route('kasir.pos') }}" style="padding: 6px 12px; background: #059669; color: #fff; text-decoration: none; border-radius: 4px;">← Kembali ke Kasir</a>
-        <button onclick="window.print()" style="padding: 6px 12px; cursor: pointer;">Cetak Ulang</button>
+    <div class="no-print" style="margin-bottom: 14px; text-align: center; display: flex; justify-content: center; gap: 8px;">
+        <a href="{{ route('kasir.pos') }}" style="padding: 8px 14px; background: #1F4E3D; color: #fff; text-decoration: none; border-radius: 8px; font-family: sans-serif; font-size: 12px; font-weight: bold;">← Kembali ke Kasir</a>
+        <button onclick="window.print()" style="padding: 8px 14px; background: #F4F2ED; color: #1C1917; border: 1px solid #E6E2DA; border-radius: 8px; cursor: pointer; font-family: sans-serif; font-size: 12px; font-weight: bold;">Cetak Ulang</button>
     </div>
 
     <div class="center">
@@ -34,6 +34,9 @@
         <tr><td>No Nota</td><td class="right">{{ $penjualan->no_transaksi }}</td></tr>
         <tr><td>Tanggal</td><td class="right">{{ \Carbon\Carbon::parse($penjualan->tanggal)->format('d/m/Y H:i') }}</td></tr>
         <tr><td>Kasir</td><td class="right">{{ $penjualan->kasir->name }}</td></tr>
+        @if($penjualan->pelanggan)
+        <tr><td>Pelanggan</td><td class="right">{{ $penjualan->pelanggan->nama_pelanggan }}</td></tr>
+        @endif
     </table>
     <div class="line"></div>
 

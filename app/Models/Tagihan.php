@@ -27,9 +27,4 @@ class Tagihan extends Model
     {
         return $this->hasMany(Pelunasan::class, 'id_tagihan', 'id_tagihan');
     }
-
-    public function tagihan()
-    {
-        return $this->hasOne(Tagihan::class, 'id_pembelian', 'id_pembelian');
-    }
 }

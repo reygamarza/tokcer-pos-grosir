@@ -22,12 +22,18 @@ class MasterPendukungController extends Controller
     public function storeKategori(Request $request)
     {
         $request->validate([
-            'kode_kategori' => 'required|string|max:20|unique:kategori_barang,kode_kategori',
+            'kode_kategori' => 'nullable|string|max:20|unique:kategori_barang,kode_kategori',
             'nama_kategori' => 'required|string|max:100',
         ]);
 
-        KategoriBarang::create($request->only(['kode_kategori', 'nama_kategori']));
-        return back()->with('success', 'Kategori barang berhasil ditambahkan!');
+        $kodeKategori = $request->kode_kategori ?: KategoriBarang::generateKode();
+
+        KategoriBarang::create([
+            'kode_kategori' => strtoupper(trim($kodeKategori)),
+            'nama_kategori' => trim($request->nama_kategori),
+        ]);
+
+        return back()->with('success', "Kategori barang ({$kodeKategori}) berhasil ditambahkan!");
     }
 
     public function destroyKategori(KategoriBarang $kategori)

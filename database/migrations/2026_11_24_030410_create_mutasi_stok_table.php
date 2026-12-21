@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('id_pengguna')->constrained('users', 'id')->restrictOnDelete();
             $table->dateTime('waktu');
             $table->enum('arah', ['masuk', 'keluar']);
-            $table->enum('jenis_transaksi', ['pembelian', 'penjualan', 'pesanan_online', 'retur', 'opname']);
+            $table->enum('jenis_transaksi', ['pembelian', 'penjualan', 'pesanan_online', 'retur', 'opname', 'void_penjualan']);
             $table->unsignedBigInteger('id_referensi');
             $table->integer('qty'); // Dalam satuan dasar
             $table->integer('stok_sebelum');

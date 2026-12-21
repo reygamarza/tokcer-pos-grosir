@@ -29,8 +29,6 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 // 3. MODUL OWNER (Data Master, Harga Grosir, Manajemen User, Audit Trail)
 Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->group(function () {
-    Route::resource('barang', BarangController::class)->except(['show', 'edit', 'update']);
-
     Route::get('/master-pendukung', [MasterPendukungController::class, 'indexMaster'])->name('master.index');
     Route::post('/kategori', [MasterPendukungController::class, 'storeKategori'])->name('kategori.store');
     Route::delete('/kategori/{kategori}', [MasterPendukungController::class, 'destroyKategori'])->name('kategori.destroy');
@@ -52,7 +50,7 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
 });
 
 // 4. MODUL KASIR POS (FR-06, FR-07, FR-08)
-Route::middleware(['auth', 'role:Owner|Kasir'])->prefix('kasir')->name('kasir.')->group(function () {
+Route::middleware(['auth', 'role:Kasir'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/', PosKasir::class)->name('pos');
     Route::get('/struk/{penjualan}', function (Penjualan $penjualan) {
         $penjualan->load(['kasir', 'detail.kemasan.barang']);
@@ -67,7 +65,7 @@ Route::middleware(['auth', 'role:Owner|Kasir'])->prefix('kasir')->name('kasir.')
 });
 
 // 5. MODUL GUDANG & STOK (FR-04, FR-05, FR-20, FR-21, FR-24)
-Route::middleware(['auth', 'role:Owner|Gudang'])->prefix('gudang')->name('gudang.')->group(function () {
+Route::middleware(['auth', 'role:Gudang'])->prefix('gudang')->name('gudang.')->group(function () {
     Route::get('/pembelian', [StokController::class, 'indexPembelian'])->name('pembelian.index');
     Route::get('/pembelian/tambah', FormPembelian::class)->name('pembelian.create');
     Route::get('/mutasi-stok', [StokController::class, 'indexMutasi'])->name('mutasi.index');
@@ -85,7 +83,7 @@ Route::middleware(['auth', 'role:Owner|Gudang'])->prefix('gudang')->name('gudang
 });
 
 // 6. MODUL KEUANGAN (FR-11 s/d FR-15)
-Route::middleware(['auth', 'role:Owner|Finance'])->prefix('keuangan')->name('keuangan.')->group(function () {
+Route::middleware(['auth', 'role:Finance'])->prefix('keuangan')->name('keuangan.')->group(function () {
     Route::get('/operasional', [KeuanganController::class, 'indexOperasional'])->name('operasional');
     Route::post('/pelunasan/{tagihan}', [KeuanganController::class, 'storePelunasan'])->name('pelunasan.store');
     Route::post('/kas-lain', [KeuanganController::class, 'storeKasLain'])->name('kas.store');

@@ -9,6 +9,7 @@ use App\Models\KemasanBarang;
 use App\Models\AturanHargaGrosir;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class BarangController extends Controller
 {
@@ -41,32 +42,47 @@ class BarangController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'id_kategori'      => 'required|exists:kategori_barang,id_kategori',
-            'kode_sku'         => 'required|string|max:50|unique:barang,kode_sku',
-            'nama_barang'      => 'required|string|max:150',
-            'satuan'           => 'required|string|max:30',
-            'hpp'              => 'required|numeric|min:0',
-            'harga_jual'       => 'required|numeric|min:0',
-            'stok_minimum'     => 'required|integer|min:0',
-            'stok_saat_ini'    => 'required|integer|min:0',
-            'barcode_satuan'   => 'nullable|string|max:50|unique:kemasan_barang,kode_barcode',
+            'id_kategori'       => 'required|exists:kategori_barang,id_kategori',
+            'kode_sku'          => 'nullable|string|max:50|unique:barang,kode_sku',
+            'nama_barang'       => 'required|string|max:150',
+            'gambar'            => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'satuan'            => 'required|string|max:30',
+            'hpp'               => 'required|numeric|min:0',
+            'harga_jual'        => 'required|numeric|min:0',
+            'stok_minimum'      => 'required|integer|min:0',
+            'stok_saat_ini'     => 'required|integer|min:0',
+            'barcode_satuan'    => 'nullable|string|max:50|unique:kemasan_barang,kode_barcode',
             // Opsional kemasan dus/pak
-            'nama_kemasan_2'   => 'nullable|string|max:50',
-            'isi_kemasan_2'    => 'nullable|integer|min:2',
-            'harga_kemasan_2'  => 'nullable|numeric|min:0',
-            'barcode_kemasan_2'=> 'nullable|string|max:50|unique:kemasan_barang,kode_barcode',
+            'nama_kemasan_2'    => 'nullable|string|max:50',
+            'isi_kemasan_2'     => 'nullable|integer|min:2',
+            'harga_kemasan_2'   => 'nullable|numeric|min:0',
+            'barcode_kemasan_2' => 'nullable|string|max:50|unique:kemasan_barang,kode_barcode',
             // Opsional aturan grosir satuan
-            'grosir_qty_min'   => 'nullable|integer|min:2',
-            'grosir_harga'     => 'nullable|numeric|min:0',
+            'grosir_qty_min'    => 'nullable|integer|min:2',
+            'grosir_harga'      => 'nullable|numeric|min:0',
         ]);
 
         DB::transaction(function () use ($request) {
-            // 1. Simpan Master Barang (Satuan Dasar)
+            $pathGambar = null;
+            if ($request->hasFile('gambar')) {
+                $pathGambar = $request->file('gambar')->store('produk', 'public');
+            }
+
+            // Generate kode SKU otomatis jika dikosongkan
+            $kodeSku = $request->kode_sku;
+            if (empty($kodeSku)) {
+                $kategori = KategoriBarang::findOrFail($request->id_kategori);
+                $kodeSku = Barang::generateKode($kategori->nama_kategori);
+            }
+
+            $satuan = strtolower(trim($request->satuan));
+
             $barang = Barang::create([
                 'id_kategori'   => $request->id_kategori,
-                'kode_sku'      => $request->kode_sku,
+                'kode_sku'      => $kodeSku,
                 'nama_barang'   => $request->nama_barang,
-                'satuan'        => $request->satuan,
+                'gambar'        => $pathGambar,
+                'satuan'        => $satuan,
                 'hpp'           => $request->hpp,
                 'harga_jual'    => $request->harga_jual,
                 'stok_minimum'  => $request->stok_minimum,
@@ -74,10 +90,9 @@ class BarangController extends Controller
                 'status_aktif'  => true,
             ]);
 
-            // 2. Otomatis Buat Kemasan 1 (Satuan Dasar)
             $kemasanDasar = KemasanBarang::create([
                 'id_barang'       => $barang->id_barang,
-                'nama_kemasan'    => ucfirst($request->satuan) . ' (Satuan)',
+                'nama_kemasan'    => ucfirst($satuan) . ' (Satuan)',
                 'kode_barcode'    => $request->barcode_satuan,
                 'isi_per_kemasan' => 1,
                 'harga_jual'      => $request->harga_jual,
@@ -126,25 +141,37 @@ class BarangController extends Controller
     public function update(Request $request, Barang $barang)
     {
         $request->validate([
-            'kode_sku'      => 'required|string|max:50|unique:barang,kode_sku,' . $barang->id_barang . ',id_barang',
-            'nama_barang'   => 'required|string|max:200',
-            'id_kategori'   => 'required|exists:kategori_barang,id_kategori',
-            'satuan'        => 'required|string|max:30',
-            'hpp'           => 'required|numeric|min:0',
-            'stok_minimum'  => 'required|integer|min:0',
-            'status_aktif'  => 'boolean',
-            'kemasan'       => 'required|array|min:1',
+            'kode_sku'                  => 'required|string|max:50|unique:barang,kode_sku,' . $barang->id_barang . ',id_barang',
+            'nama_barang'               => 'required|string|max:200',
+            'gambar'                    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'id_kategori'               => 'required|exists:kategori_barang,id_kategori',
+            'satuan'                    => 'required|string|max:30',
+            'hpp'                       => 'required|numeric|min:0',
+            'stok_minimum'              => 'required|integer|min:0',
+            'status_aktif'              => 'boolean',
+            'kemasan'                   => 'required|array|min:1',
             'kemasan.*.nama_kemasan'    => 'required|string|max:50',
             'kemasan.*.isi_per_kemasan' => 'required|integer|min:1',
             'kemasan.*.harga_jual'      => 'required|numeric|min:0',
         ]);
 
         DB::transaction(function () use ($request, $barang) {
+            $pathGambar = $barang->gambar;
+
+            if ($request->hasFile('gambar')) {
+                if ($barang->gambar && Storage::disk('public')->exists($barang->gambar)) {
+                    Storage::disk('public')->delete($barang->gambar);
+                }
+
+                $pathGambar = $request->file('gambar')->store('produk', 'public');
+            }
+
             $barang->update([
                 'kode_sku'     => $request->kode_sku,
                 'nama_barang'  => $request->nama_barang,
+                'gambar'       => $pathGambar,
                 'id_kategori'  => $request->id_kategori,
-                'satuan'       => $request->satuan,
+                'satuan'       => strtolower(trim($request->satuan)),
                 'hpp'          => $request->hpp,
                 'stok_minimum' => $request->stok_minimum,
                 'status_aktif' => $request->has('status_aktif'),
@@ -166,8 +193,12 @@ class BarangController extends Controller
                     // Update atau buat aturan grosir pada kemasan tersebut
                     if (!empty($kmsData['qty_minimum']) && !empty($kmsData['harga_grosir'])) {
                         AturanHargaGrosir::updateOrCreate(
-                            ['id_kemasan' => $kemasan->id_kemasan],
                             [
+                                'id_barang'  => $barang->id_barang,
+                                'id_kemasan' => $kemasan->id_kemasan,
+                            ],
+                            [
+                                'id_barang'    => $barang->id_barang,
                                 'qty_minimum'  => $kmsData['qty_minimum'],
                                 'harga_grosir' => $kmsData['harga_grosir'],
                                 'status_aktif' => true,

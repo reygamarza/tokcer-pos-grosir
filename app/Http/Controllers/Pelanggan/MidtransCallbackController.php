@@ -11,10 +11,41 @@ use Illuminate\Support\Facades\DB;
 
 class MidtransCallbackController extends Controller
 {
-    // Halaman Invoice Digital & Pembayaran Pelanggan (FR-18 & FR-19)
-    public function showInvoice(PesananOnline $pesanan)
+    public function showInvoice(Request $request, PesananOnline $pesanan)
     {
         $pesanan->load(['pelanggan', 'detail.kemasan.barang', 'pembayaran']);
+
+        if ($pesanan->status_pesanan === 'menunggu_pembayaran') {
+            $isLunas = in_array($request->query('transaction_status'), ['capture', 'settlement']);
+
+            // Cek langsung ke API Midtrans hanya jika user baru balik dari halaman pembayaran
+            if (!$isLunas && $request->has('order_id') && $pesanan->no_pesanan) {
+                try {
+                    $baseUrl = config('services.midtrans.is_production')
+                        ? 'https://api.midtrans.com'
+                        : 'https://api.sandbox.midtrans.com';
+
+                    $response = \Illuminate\Support\Facades\Http::withoutVerifying()
+                        ->withBasicAuth(config('services.midtrans.server_key'), '')
+                        ->get("{$baseUrl}/v2/{$pesanan->no_pesanan}/status");
+
+                    if ($response->successful() && in_array($response->json('transaction_status'), ['capture', 'settlement'])) {
+                        $isLunas = true;
+                    }
+                } catch (\Throwable $e) {
+                    // Abaikan jika transaksi belum ada di Midtrans
+                }
+            }
+
+            if ($isLunas) {
+                $this->tandaiLunasDanPotongStok($pesanan);
+
+                return redirect()
+                    ->route('pelanggan.invoice', $pesanan->id_pesanan)
+                    ->with('success', 'Pembayaran digital terverifikasi! Pesanan sedang diproses toko & stok otomatis diperbarui.');
+            }
+        }
+
         return view('pelanggan.invoice', compact('pesanan'));
     }
 

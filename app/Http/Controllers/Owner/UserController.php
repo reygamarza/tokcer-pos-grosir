@@ -15,7 +15,7 @@ class UserController extends Controller
     {
         // Tampilkan staf internal toko (Owner, Finance, Gudang, Kasir)
         $users = User::with('roles')
-            ->whereHas('roles', fn($q) => $q->whereIn('name', ['Owner', 'Finance', 'Gudang', 'Kasir']))
+            ->whereHas('roles', fn($q) =>$q->whereIn('name', ['Owner', 'Finance', 'Gudang', 'Kasir']))
             ->latest('id')
             ->get();
 
@@ -31,7 +31,8 @@ class UserController extends Controller
             'username' => 'required|string|max:50|alpha_dash|unique:users,username',
             'email'    => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:6',
-            'role'     => 'required|in:Owner,Finance,Gudang,Kasir',
+            'roles'    => 'required|array|min:1',
+            'roles.*'  => 'in:Owner,Finance,Gudang,Kasir',
         ]);
 
         $user = User::create([
@@ -42,24 +43,27 @@ class UserController extends Controller
             'status_akun' => 'aktif',
         ]);
 
-        $user->assignRole($request->role);
+        $user->syncRoles($request->roles);
+        $daftarRole = implode(', ',$request->roles);
 
-        return back()->with('success', "Akun {$user->name} dengan peran {$request->role} berhasil dibuat!");
+        return back()->with('success', "Akun {$user->name} dengan peran [{$daftarRole}] berhasil dibuat!");
     }
 
-    public function updateRole(Request $request, User $user)
+    public function updateRole(Request $request, User$user)
     {
         $request->validate([
-            'role' => 'required|in:Owner,Finance,Gudang,Kasir',
+            'roles'   => 'required|array|min:1',
+            'roles.*' => 'in:Owner,Finance,Gudang,Kasir',
         ]);
 
-        if ($user->id === Auth::id() && $request->role !== 'Owner') {
-            return back()->withErrors(['Anda tidak dapat menurunkan peran akun Owner Anda sendiri.']);
+        if ($user->id === Auth::id() && !in_array('Owner',$request->roles)) {
+            return back()->withErrors(['Anda tidak dapat mencabut peran Owner dari akun Anda sendiri.']);
         }
 
-        $user->syncRoles([$request->role]);
+        $user->syncRoles($request->roles);
+        $daftarRole = implode(', ',$request->roles);
 
-        return back()->with('success', "Hak akses {$user->name} berhasil diubah menjadi {$request->role}.");
+        return back()->with('success', "Hak akses {$user->name} berhasil diubah menjadi [{$daftarRole}].");
     }
 
     public function toggleStatus(User $user)
@@ -68,8 +72,8 @@ class UserController extends Controller
             return back()->withErrors(['Anda tidak dapat menonaktifkan akun Anda sendiri yang sedang digunakan.']);
         }
 
-        $statusBaru = $user->status_akun === 'aktif' ? 'nonaktif' : 'aktif';
-        $user->update(['status_akun' => $statusBaru]);
+        $statusBaru =$user->status_akun === 'aktif' ? 'nonaktif' : 'aktif';
+        $user->update(['status_akun' =>$statusBaru]);
 
         return back()->with('success', "Status akun {$user->name} kini: " . strtoupper($statusBaru));
     }
