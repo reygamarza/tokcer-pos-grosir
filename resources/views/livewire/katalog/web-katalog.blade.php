@@ -168,10 +168,11 @@
                                     >-</button>
                                     <input
                                         type="number"
+                                        inputmode="numeric"
                                         min="1"
+                                        wire:key="cart-desktop-qty-{{ $idKemasan }}-{{ $item['qty'] }}"
                                         value="{{ $item['qty'] }}"
-                                        wire:input.debounce.250ms="updateQty({{ $idKemasan }}, $event.target.value)"
-                                        wire:blur="updateQty({{ $idKemasan }}, $event.target.value || 1)"
+                                        wire:input.debounce.400ms="updateQty({{ $idKemasan }}, $event.target.value)"
                                         class="w-10 h-8 text-center border-0 bg-transparent text-xs font-bold text-[#1C1917] p-0 focus:ring-0 tabular-nums"
                                     >
                                     <button
@@ -266,10 +267,28 @@
                                     <span class="inline-flex mt-1 px-2 py-0.5 rounded bg-[#EAF2EE] text-[#1F4E3D] text-[10px] font-bold">Harga Grosir</span>
                                 @endif
                             </div>
-                            <div class="flex items-center rounded-xl border border-[#E6E2DA] bg-[#FAF9F6] shrink-0">
-                                <button type="button" wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] - 1 }})" class="w-8 h-8 font-bold text-[#57534E]">-</button>
-                                <span class="w-8 text-center text-xs font-bold tabular-nums">{{ $item['qty'] }}</span>
-                                <button type="button" wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] + 1 }})" class="w-8 h-8 font-bold text-[#1F4E3D]">+</button>
+                            <div class="flex items-center rounded-xl border border-[#E6E2DA] bg-[#FAF9F6] shrink-0 overflow-hidden">
+                                <button
+                                    type="button"
+                                    wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] - 1 }})"
+                                    wire:loading.attr="disabled"
+                                    class="w-8 h-8 flex items-center justify-center font-bold text-[#57534E] disabled:opacity-50"
+                                >-</button>
+                                <input
+                                    type="number"
+                                    inputmode="numeric"
+                                    min="1"
+                                    wire:key="cart-mobile-qty-{{ $idKemasan }}-{{ $item['qty'] }}"
+                                    value="{{ $item['qty'] }}"
+                                    wire:input.debounce.400ms="updateQty({{ $idKemasan }}, $event.target.value)"
+                                    class="w-10 h-8 text-center border-0 bg-transparent text-xs font-bold text-[#1C1917] p-0 focus:ring-0 tabular-nums"
+                                >
+                                <button
+                                    type="button"
+                                    wire:click="updateQty({{ $idKemasan }}, {{ $item['qty'] + 1 }})"
+                                    wire:loading.attr="disabled"
+                                    class="w-8 h-8 flex items-center justify-center font-bold text-[#1F4E3D] disabled:opacity-50"
+                                >+</button>
                             </div>
                         </div>
                     @empty

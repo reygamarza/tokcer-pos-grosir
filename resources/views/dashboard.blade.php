@@ -30,9 +30,11 @@
                             {{ $pesananOnlineBaru }} Pesanan
                         </p>
                     </div>
+                    @hasrole('Kasir')
                     <a href="{{ route('kasir.pesanan-online.index') }}" class="mt-1.5 inline-flex items-center text-xs font-bold text-[#1E4F7A] hover:underline">
                         Lihat antrean online →
                     </a>
+                    @endhasrole
                 </div>
             @endhasanyrole
 
@@ -44,9 +46,11 @@
                             {{ $stokMenipisCount }} Barang
                         </p>
                     </div>
+                    @hasrole('Gudang')
                     <a href="{{ route('gudang.reorder.index') }}" class="mt-1.5 inline-flex items-center text-xs font-bold text-[#9A5B13] hover:underline">
                         Buat usulan reorder →
                     </a>
+                    @endhasrole
                 </div>
             @endhasanyrole
 
@@ -58,9 +62,11 @@
                             Rp {{ number_format($piutangAktif, 0, ',', '.') }}
                         </p>
                     </div>
+                    @hasrole('Keuangan')
                     <a href="{{ route('keuangan.operasional') }}" class="mt-1.5 inline-flex items-center text-xs font-bold text-[#9A3412] hover:underline">
                         Kelola tagihan bon →
                     </a>
+                    @endhasrole
                 </div>
             @endhasanyrole
         </div>
@@ -130,9 +136,11 @@
                             <h2 class="text-sm sm:text-base font-extrabold text-[#9A5B13]">Daftar Barang Menyentuh Batas Stok Minimum</h2>
                             <p class="text-xs text-[#B47120] mt-0.5">Segera lakukan pemesanan ulang agar stok toko tidak kosong.</p>
                         </div>
+                        @hasrole('Gudang')
                         <a href="{{ route('gudang.reorder.index') }}" class="self-start sm:self-auto px-4 py-2 bg-[#9A5B13] hover:bg-[#7F4A0E] text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap">
                             Ajukan Reorder →
                         </a>
+                        @endhasrole
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
